@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="AI-powered traffic junction optimization system for mixed traffic using Q-Learning, Fuzzy Logic, and Genetic Algorithms" />
+  <title>TrafficAI — Intelligent Junction Optimizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-icon">
+            <svg viewBox="0 0 32 32" fill="none">
+              <circle cx="16" cy="16" r="14" stroke="url(#grad)" stroke-width="2"/>
+              <circle cx="16" cy="8" r="3" fill="#FF5252"/>
+              <circle cx="16" cy="16" r="3" fill="#FFD740"/>
+              <circle cx="16" cy="24" r="3" fill="#69F0AE"/>
+              <defs><linearGradient id="grad" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#8B5CF6"/><stop offset="1" stop-color="#06B6D4"/></linearGradient></defs>
+            </svg>
+          </div>
+          <div class="logo-text">
+            <h1>TrafficAI</h1>
+            <span>Junction Optimizer</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-panel="dashboard" id="nav-dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-panel="simulation" id="nav-simulation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5,3 19,12 5,21"/></svg>
+          <span>Simulation</span>
+        </button>
+        <button class="nav-item" data-panel="dataset" id="nav-dataset">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
+          <span>Dataset</span>
+        </button>
+        <button class="nav-item" data-panel="aiconfig" id="nav-aiconfig">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>AI Config</span>
+        </button>
+        <button class="nav-item" data-panel="analytics" id="nav-analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>Analytics</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-indicator">
+          <div class="status-dot" id="sim-status-dot"></div>
+          <span id="sim-status-text">Ready</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <h2 id="panel-title">Dashboard</h2>
+          <span class="breadcrumb" id="breadcrumb">Overview &gt; Real-time Monitoring</span>
+        </div>
+        <div class="top-bar-right">
+          <div class="sim-controls">
+            <button class="btn btn-icon" id="btn-reset" title="Reset">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1,4 1,10 7,10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            </button>
+            <button class="btn btn-primary" id="btn-start">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5,3 19,12 5,21"/></svg>
+              <span>Start</span>
+            </button>
+            <button class="btn btn-secondary hidden" id="btn-pause">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+              <span>Pause</span>
+            </button>
+            <div class="speed-control">
+              <label>Speed</label>
+              <select id="speed-select">
+                <option value="0.5">0.5x</option>
+                <option value="1" selected>1x</option>
+                <option value="2">2x</option>
+                <option value="5">5x</option>
+                <option value="10">10x</option>
+              </select>
+            </div>
+            <div class="live-toggle">
+              <label class="switch">
+                <input type="checkbox" id="live-mode-toggle" />
+                <span class="slider"></span>
+              </label>
+              <span class="live-label" id="live-label">Live Data</span>
+            </div>
+          </div>
+          <div class="model-badge" id="active-model-badge">
+            <span class="badge-dot"></span>
+            <span id="active-model-name">Fixed Timing</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Panel Container -->
+      <div class="panel-container">
+        <!-- Dashboard Panel -->
+        <section class="panel active" id="panel-dashboard">
+          <!-- Real-Time Data Banner -->
+          <div class="realtime-banner hidden" id="realtime-banner">
+            <div class="rt-status">
+              <div class="rt-pulse"></div>
+              <span>LIVE DATA</span>
+            </div>
+            <div class="rt-info">
+              <div class="rt-item">
+                <span class="rt-label">Clock</span>
+                <span class="rt-value" id="rt-clock">--:--:--</span>
+              </div>
+              <div class="rt-item">
+                <span class="rt-label">Period</span>
+                <span class="rt-value" id="rt-period">--</span>
+              </div>
+              <div class="rt-item">
+                <span class="rt-label">Weather</span>
+                <span class="rt-value" id="rt-weather">☀️ Clear</span>
+              </div>
+              <div class="rt-item">
+                <span class="rt-label">Multiplier</span>
+                <span class="rt-value" id="rt-multiplier">1.00x</span>
+              </div>
+              <div class="rt-item">
+                <span class="rt-label">Junction</span>
+                <span class="rt-value" id="rt-junction">MG Road Junction</span>
+              </div>
+              <div class="rt-item rt-incident hidden" id="rt-incident-box">
+                <span class="rt-label">⚠️ Incident</span>
+                <span class="rt-value" id="rt-incident">None</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card" id="kpi-throughput">
+              <div class="kpi-icon throughput">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>
+              </div>
+              <div class="kpi-content">
+                <span class="kpi-label">Throughput</span>
+                <span class="kpi-value" id="kpi-throughput-val">0</span>
+                <span class="kpi-unit">vehicles/min</span>
+              </div>
+            </div>
+            <div class="kpi-card" id="kpi-wait">
+              <div class="kpi-icon wait">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+              </div>
+              <div class="kpi-content">
+                <span class="kpi-label">Avg Wait Time</span>
+                <span class="kpi-value" id="kpi-wait-val">0.0</span>
+                <span class="kpi-unit">seconds</span>
+              </div>
+            </div>
+            <div class="kpi-card" id="kpi-queue">
+              <div class="kpi-icon queue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16,8 20,8 23,11 23,16 16,16 16,8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+              </div>
+              <div class="kpi-content">
+                <span class="kpi-label">Queue Length</span>
+                <span class="kpi-value" id="kpi-queue-val">0</span>
+                <span class="kpi-unit">vehicles</span>
+              </div>
+            </div>
+            <div class="kpi-card" id="kpi-model">
+              <div class="kpi-icon model">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              </div>
+              <div class="kpi-content">
+                <span class="kpi-label">AI Model</span>
+                <span class="kpi-value kpi-text" id="kpi-model-val">Hybrid AI</span>
+                <span class="kpi-unit" id="kpi-model-status">AI Optimized</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="glass-card chart-card">
+              <div class="card-header">
+                <h3>Real-time Metrics</h3>
+                <div class="chart-tabs">
+                  <button class="tab active" data-chart="throughput">Throughput</button>
+                  <button class="tab" data-chart="waitTime">Wait Time</button>
+                  <button class="tab" data-chart="queue">Queue</button>
+                </div>
+              </div>
+              <div class="chart-container">
+                <canvas id="realtime-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="glass-card junction-card">
+              <div class="card-header">
+                <h3>Junction View</h3>
+                <div class="signal-legend">
+                  <span class="legend-item"><span class="dot red"></span>Red</span>
+                  <span class="legend-item"><span class="dot yellow"></span>Yellow</span>
+                  <span class="legend-item"><span class="dot green"></span>Green</span>
+                </div>
+              </div>
+              <div class="junction-canvas-container">
+                <canvas id="junction-canvas" width="420" height="420"></canvas>
+              </div>
+            </div>
+
+            <div class="glass-card lane-stats-card">
+              <div class="card-header">
+                <h3>Lane Status</h3>
+              </div>
+              <div class="lane-stats" id="lane-stats">
+                <div class="lane-row" data-lane="0">
+                  <div class="lane-dir">North</div>
+                  <div class="lane-signal"><div class="signal-light" id="signal-0"></div></div>
+                  <div class="lane-bar-wrapper"><div class="lane-bar" id="lane-bar-0"></div></div>
+                  <div class="lane-count" id="lane-count-0">0</div>
+                </div>
+                <div class="lane-row" data-lane="1">
+                  <div class="lane-dir">South</div>
+                  <div class="lane-signal"><div class="signal-light" id="signal-1"></div></div>
+                  <div class="lane-bar-wrapper"><div class="lane-bar" id="lane-bar-1"></div></div>
+                  <div class="lane-count" id="lane-count-1">0</div>
+                </div>
+                <div class="lane-row" data-lane="2">
+                  <div class="lane-dir">East</div>
+                  <div class="lane-signal"><div class="signal-light" id="signal-2"></div></div>
+                  <div class="lane-bar-wrapper"><div class="lane-bar" id="lane-bar-2"></div></div>
+                  <div class="lane-count" id="lane-count-2">0</div>
+                </div>
+                <div class="lane-row" data-lane="3">
+                  <div class="lane-dir">West</div>
+                  <div class="lane-signal"><div class="signal-light" id="signal-3"></div></div>
+                  <div class="lane-bar-wrapper"><div class="lane-bar" id="lane-bar-3"></div></div>
+                  <div class="lane-count" id="lane-count-3">0</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card timing-card">
+              <div class="card-header">
+                <h3>Signal Timing Plan</h3>
+              </div>
+              <div class="timing-bars" id="timing-bars">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <div class="glass-card live-feed-card hidden" id="live-feed-card">
+              <div class="card-header">
+                <h3>📡 Live Data Feed</h3>
+                <span class="badge" id="live-feed-count">0 points</span>
+              </div>
+              <div class="live-feed" id="live-feed">
+                <div class="feed-placeholder">Enable Live Data mode to see real-time traffic feed...</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Simulation Panel -->
+        <section class="panel" id="panel-simulation">
+          <div class="sim-layout">
+            <div class="glass-card sim-canvas-card">
+              <div class="card-header">
+                <h3>Live Junction Simulation</h3>
+                <div class="sim-timer">
+                  <span>Elapsed: </span>
+                  <span id="sim-elapsed">00:00</span>
+                </div>
+              </div>
+              <div class="sim-canvas-wrapper">
+                <canvas id="sim-junction-canvas" width="580" height="580"></canvas>
+              </div>
+            </div>
+
+            <div class="sim-sidebar">
+              <div class="glass-card">
+                <div class="card-header"><h3>Model Selector</h3></div>
+                <div class="model-selector">
+                  <button class="model-btn" data-model="fixed" id="model-fixed">
+                    <span class="model-icon">⏱️</span>
+                    <span>Fixed</span>
+                  </button>
+                  <button class="model-btn" data-model="qlearning" id="model-qlearning">
+                    <span class="model-icon">🧠</span>
+                    <span>Q-Learning</span>
+                  </button>
+                  <button class="model-btn" data-model="fuzzy" id="model-fuzzy">
+                    <span class="model-icon">🌊</span>
+                    <span>Fuzzy Logic</span>
+                  </button>
+                  <button class="model-btn" data-model="genetic" id="model-genetic">
+                    <span class="model-icon">🧬</span>
+                    <span>Genetic</span>
+                  </button>
+                  <button class="model-btn active" data-model="hybrid" id="model-hybrid">
+                    <span class="model-icon">⚡</span>
+                    <span>Hybrid</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="glass-card">
+                <div class="card-header"><h3>Live Metrics</h3></div>
+                <div class="metric-list" id="sim-metrics">
+                  <div class="metric-row"><span>Vehicles Passed</span><span id="sim-passed">0</span></div>
+                  <div class="metric-row"><span>Current Phase</span><span id="sim-phase">1</span></div>
+                  <div class="metric-row"><span>Phase Timer</span><span id="sim-phase-timer">0s</span></div>
+                  <div class="metric-row"><span>Total Queue</span><span id="sim-total-queue">0</span></div>
+                  <div class="metric-row"><span>Avg Wait</span><span id="sim-avg-wait">0.0s</span></div>
+                  <div class="metric-row"><span>Imbalance</span><span id="sim-imbalance">0.0</span></div>
+                </div>
+              </div>
+
+              <div class="glass-card">
+                <div class="card-header"><h3>AI Updates</h3></div>
+                <div class="ai-log" id="ai-log">
+                  <div class="log-entry">Ready to start simulation...</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dataset Panel -->
+        <section class="panel" id="panel-dataset">
+          <div class="dataset-layout">
+            <div class="glass-card upload-card">
+              <div class="card-header"><h3>Upload Dataset</h3></div>
+              <div class="upload-zone" id="upload-zone">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17,8 12,3 7,8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <p>Drag & drop your CSV or JSON file here</p>
+                <span>or click to browse</span>
+                <input type="file" id="file-input" accept=".csv,.json" hidden />
+              </div>
+              <div class="upload-format-info">
+                <h4>Expected Format</h4>
+                <div class="format-tabs">
+                  <button class="tab active" data-format="csv">CSV</button>
+                  <button class="tab" data-format="json">JSON</button>
+                </div>
+                <pre id="format-example" class="code-block">timestamp,lane_id,vehicle_type,count
+08:00,0,car,12
+08:00,1,bike,8
+08:00,2,auto,5
+08:00,3,truck,3</pre>
+              </div>
+            </div>
+
+            <div class="glass-card samples-card">
+              <div class="card-header"><h3>Sample Datasets</h3></div>
+              <div class="sample-list" id="sample-list">
+                <button class="sample-btn" data-sample="peakHour" id="sample-peak">
+                  <div class="sample-icon">🏙️</div>
+                  <div class="sample-info">
+                    <strong>Peak Hour Traffic</strong>
+                    <span>Morning rush 8:00-9:00 AM</span>
+                  </div>
+                </button>
+                <button class="sample-btn" data-sample="offPeak" id="sample-offpeak">
+                  <div class="sample-icon">☀️</div>
+                  <div class="sample-info">
+                    <strong>Off-Peak Traffic</strong>
+                    <span>Afternoon 2:00-3:00 PM</span>
+                  </div>
+                </button>
+                <button class="sample-btn" data-sample="weekend" id="sample-weekend">
+                  <div class="sample-icon">🌴</div>
+                  <div class="sample-info">
+                    <strong>Weekend Traffic</strong>
+                    <span>Saturday 10:00-11:00 AM</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <div class="glass-card preview-card">
+              <div class="card-header">
+                <h3>Data Preview</h3>
+                <span class="badge" id="dataset-name">No dataset loaded</span>
+              </div>
+              <div class="data-stats" id="data-stats"></div>
+              <div class="data-table-wrapper">
+                <table class="data-table" id="data-table">
+                  <thead id="data-table-head"></thead>
+                  <tbody id="data-table-body"></tbody>
+                </table>
+              </div>
+              <div class="validation-errors" id="validation-errors"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- AI Config Panel -->
+        <section class="panel" id="panel-aiconfig">
+          <div class="config-grid">
+            <div class="glass-card">
+              <div class="card-header">
+                <h3>🧠 Q-Learning Configuration</h3>
+                <div class="card-badge">Reinforcement Learning</div>
+              </div>
+              <div class="config-form">
+                <div class="form-group">
+                  <label>Learning Rate (α)</label>
+                  <input type="range" min="0.01" max="0.5" step="0.01" value="0.1" id="ql-lr" />
+                  <span class="range-val" id="ql-lr-val">0.1</span>
+                </div>
+                <div class="form-group">
+                  <label>Discount Factor (γ)</label>
+                  <input type="range" min="0.5" max="0.99" step="0.01" value="0.95" id="ql-gamma" />
+                  <span class="range-val" id="ql-gamma-val">0.95</span>
+                </div>
+                <div class="form-group">
+                  <label>Exploration Rate (ε)</label>
+                  <input type="range" min="0.01" max="0.5" step="0.01" value="0.3" id="ql-epsilon" />
+                  <span class="range-val" id="ql-epsilon-val">0.3</span>
+                </div>
+                <div class="form-group">
+                  <label>Epsilon Decay</label>
+                  <input type="range" min="0.9" max="0.999" step="0.001" value="0.995" id="ql-decay" />
+                  <span class="range-val" id="ql-decay-val">0.995</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-header">
+                <h3>🌊 Fuzzy Logic Configuration</h3>
+                <div class="card-badge">Inference System</div>
+              </div>
+              <div class="config-form">
+                <div class="form-group">
+                  <label>Max Green Extension (s)</label>
+                  <input type="range" min="5" max="40" step="1" value="25" id="fl-maxext" />
+                  <span class="range-val" id="fl-maxext-val">25</span>
+                </div>
+                <div class="form-group">
+                  <label>Min Green Time (s)</label>
+                  <input type="range" min="5" max="20" step="1" value="10" id="fl-mingreen" />
+                  <span class="range-val" id="fl-mingreen-val">10</span>
+                </div>
+                <div class="form-group">
+                  <label>Max Green Time (s)</label>
+                  <input type="range" min="30" max="90" step="5" value="60" id="fl-maxgreen" />
+                  <span class="range-val" id="fl-maxgreen-val">60</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-header">
+                <h3>🧬 Genetic Algorithm Configuration</h3>
+                <div class="card-badge">Evolutionary Optimization</div>
+              </div>
+              <div class="config-form">
+                <div class="form-group">
+                  <label>Population Size</label>
+                  <input type="range" min="10" max="100" step="5" value="50" id="ga-pop" />
+                  <span class="range-val" id="ga-pop-val">50</span>
+                </div>
+                <div class="form-group">
+                  <label>Generations</label>
+                  <input type="range" min="10" max="500" step="10" value="100" id="ga-gen" />
+                  <span class="range-val" id="ga-gen-val">100</span>
+                </div>
+                <div class="form-group">
+                  <label>Crossover Rate</label>
+                  <input type="range" min="0.5" max="1.0" step="0.05" value="0.8" id="ga-cross" />
+                  <span class="range-val" id="ga-cross-val">0.8</span>
+                </div>
+                <div class="form-group">
+                  <label>Mutation Rate</label>
+                  <input type="range" min="0.01" max="0.3" step="0.01" value="0.15" id="ga-mut" />
+                  <span class="range-val" id="ga-mut-val">0.15</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-header">
+                <h3>⚙️ Simulation Settings</h3>
+                <div class="card-badge">General</div>
+              </div>
+              <div class="config-form">
+                <div class="form-group">
+                  <label>Optimization Interval (ticks)</label>
+                  <input type="range" min="5" max="60" step="5" value="30" id="sim-opt-interval" />
+                  <span class="range-val" id="sim-opt-interval-val">30</span>
+                </div>
+                <div class="form-group">
+                  <label>Cycle Time (s)</label>
+                  <input type="range" min="60" max="180" step="10" value="120" id="sim-cycle" />
+                  <span class="range-val" id="sim-cycle-val">120</span>
+                </div>
+                <div class="form-group">
+                  <label>Vehicle Arrival Base Rate</label>
+                  <input type="range" min="2" max="20" step="1" value="8" id="sim-arrival" />
+                  <span class="range-val" id="sim-arrival-val">8</span>
+                </div>
+                <button class="btn btn-primary full-width" id="btn-run-comparison">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                  <span>Run Model Comparison</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Analytics Panel -->
+        <section class="panel" id="panel-analytics">
+          <div class="analytics-layout">
+            <div class="glass-card comparison-card">
+              <div class="card-header">
+                <h3>Model Comparison Results</h3>
+                <div style="display: flex; gap: 8px;">
+                  <button class="btn btn-primary btn-sm" id="btn-analytics-run">⚡ Re-run Analysis</button>
+                  <button class="btn btn-sm" id="btn-export-csv">Export CSV</button>
+                </div>
+              </div>
+              <div class="comparison-table-wrapper">
+                <table class="data-table comparison-table" id="comparison-table">
+                  <thead>
+                    <tr>
+                      <th>Model</th>
+                      <th>Throughput (veh/min)</th>
+                      <th>Avg Wait (s)</th>
+                      <th>Total Queue</th>
+                      <th>Improvement</th>
+                    </tr>
+                  </thead>
+                  <tbody id="comparison-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-header"><h3>Throughput Comparison</h3></div>
+              <div class="chart-container">
+                <canvas id="comparison-throughput-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-header"><h3>Wait Time Comparison</h3></div>
+              <div class="chart-container">
+                <canvas id="comparison-wait-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-header"><h3>Vehicle Type Analysis</h3></div>
+              <div class="chart-container">
+                <canvas id="vehicle-type-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="glass-card full-width-card">
+              <div class="card-header"><h3>Signal Timing Timeline</h3></div>
+              <div class="chart-container timeline-container">
+                <canvas id="timeline-chart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay hidden" id="loading-overlay">
+    <div class="spinner"></div>
+    <span id="loading-text">Running comparison...</span>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
